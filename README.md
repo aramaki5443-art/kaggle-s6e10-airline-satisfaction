@@ -43,7 +43,7 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 
 ### 特徴量エンジニアリングとアンサンブルの要点
 
-- **特徴量:** 採用した16個は、①条件で絞る(出張客の快適さなど)、②似た乗客で数える・平均する(Flight Distanceの値ごとの満足率など)、③モデルで予想する(サービス評価の期待値)の3種類。最大の改善はFlight Distanceの値ごとの満足率(+0.00136)。不採用169個も含めた一覧は[03](notebooks/03_feature_engineering.ipynb)。
+- **特徴量:** 採用した16個は、①条件で絞る(出張客だけに、Seat comfort・Leg room service・Inflight entertainmentの平均を持たせるなど)、②似た乗客で数える・平均する(Flight Distanceの値ごとの満足率など)、③モデルで予想する(サービス評価の期待値)の3種類。最大の改善はFlight Distanceの値ごとの満足率(+0.00136)。不採用169個も含めた一覧は[03](notebooks/03_feature_engineering.ipynb)。
 - **アンサンブル:** 5モデルの単体のOOF AUCは0.9608〜0.9612とほぼ同じだった。木どうしの順位相関は0.98〜0.99と高く、TabPFNはほかの4モデルと0.96台と低い。2段目の係数はTabPFN 0.42・RealMLP 0.35で、木と違う予測をするモデルが重く使われた([06](notebooks/06_ensemble.ipynb))。
 
 ## スコア推移
