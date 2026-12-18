@@ -35,7 +35,7 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 | 00 | [Baseline](notebooks/00_baseline.ipynb) | 元の特徴量21個を単変量AUCの高い順に1つずつ足し、LightGBMの土台を決める | Genderを除く20個。OOF 0.95846 |
 | 01 | [EDA](notebooks/01_EDA.ipynb) | 全体像から生まれた2つの仮説(客層の違い・0点の意味)をEDAで確かめ、特徴量を作る | 「私用客は評価に関係なく満足率約10%」→ ゲート特徴量の着想 |
 | 02 | [Preprocessing](notebooks/02_preprocessing.ipynb) | 欠損値の扱い、カテゴリ変数の型 | 欠損(0.04%)は補完しない。カテゴリはstr型からcategory型に変換 |
-| 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 採用した13種類の仮説・確認・コード、エンコーディングの比較、採否の基準、不採用169個の一覧、SHAP | OOF 0.95846 → 0.96046 |
+| 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 採用した13種類の仮説・確認・コード、採否の基準、不採用169個の一覧、SHAP | OOF 0.95846 → 0.96046 |
 | 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、単体の強さと予測の似かたを比べる | 5モデルとも0.9604〜0.9612、木どうしだけが似ている |
 | 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整し、混ぜたときの伸びを確かめる | 単体の伸びは、混ぜると約1/9に縮む |
 | 06 | [Ensemble](notebooks/06_ensemble.ipynb) | 5モデルを2段目のロジスティック回帰で混ぜ、1モデルずつ抜いて役割を確かめる | OOF 0.961685 |
