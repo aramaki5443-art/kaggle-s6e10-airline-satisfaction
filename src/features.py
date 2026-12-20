@@ -52,18 +52,18 @@ def comfort(df):
 
 
 def comfort_business_travel(df):
-    """出張客だけ快適さを持ち、私用客(快適さに関係なく満足率約10%)は空欄。"""
+    """Business travelの乗客だけ快適さを持ち、Personal Travelの乗客(快適さに関係なく満足率約10%)は空欄。"""
     return pd.DataFrame({"comfort_business_travel": comfort(df).where(df["Type of Travel"] == "Business travel")})
 
 
 def comfort_loyal_business_travel(df):
-    """常連かつ出張客だけ快適さを持つ。常連でない客は快適さが効かない(EDA 4節)。"""
+    """Loyal CustomerかつBusiness travelの乗客だけ快適さを持つ。disloyal Customerは快適さが効かない(EDA 4節)。"""
     loyal_business = (df["Type of Travel"] == "Business travel") & (df["Customer Type"] == "Loyal Customer")
     return pd.DataFrame({"comfort_loyal_business_travel": comfort(df).where(loyal_business)})
 
 
 def onboard_service_business_travel(df):
-    """出張客だけOn-board serviceの点数を持つ(単変量AUC 出張客0.759、私用客0.509)。"""
+    """Business travelの乗客だけOn-board serviceの点数を持つ(単変量AUC Business travel 0.759、Personal Travel 0.509)。"""
     return pd.DataFrame({"onboard_service_business_travel": df["On-board service"].where(df["Type of Travel"] == "Business travel")})
 
 
