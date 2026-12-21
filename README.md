@@ -23,16 +23,16 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 
 主な判断は次の4つ。
 
-- **ブレを測ってから採否の基準を決めた:** fold分割の乱数(seed)を変えるだけで、特徴量の「あり−なし」の差が約0.00005揺れた。そこで3つのseedで判定する基準を設け、のちのハイパラ・公開OOFの採否にも同じ考え方を使った([03](notebooks/03_feature_engineering.ipynb))。
-- **単体モデルの強化より、仕組みの違うモデルに時間を使った:** LightGBMのハイパラ調整で単体は+0.00041伸びたが、RealMLPと混ぜると+0.000046に縮んだ。5モデルのスタックで重く使われたのは、木と仕組みの違うTabPFN(係数0.42)とRealMLP(0.35)だった([05](notebooks/05_hyperparameter_tuning.ipynb)・[06](notebooks/06_ensemble.ipynb))。
-- **公開OOFを点検してから導入した:** 予測値の平均・単体AUCなどで点検し、124本中1本を除外した。加えたときOOF(+0.00038)とPublic LB(+0.00043)が同じくらい伸び、甘いOOFによる崩れはなかった([07](notebooks/07_public_oof_stacking.ipynb))。
+- **ブレを測ってから採否の基準を決めた:** fold分割の乱数(seed)を変えるだけで、特徴量の「あり−なし」の差が約0.00005揺れた。そこで3つのseedで判定する基準を設け、のちのハイパラ・公開OOFの採否にも同じ考え方を使った([03_feature_engineering](notebooks/03_feature_engineering.ipynb))。
+- **単体モデルの強化より、仕組みの違うモデルに時間を使った:** LightGBMのハイパラ調整で単体は+0.00041伸びたが、RealMLPと混ぜると+0.000046に縮んだ。5モデルのスタックで重く使われたのは、木と仕組みの違うTabPFN(係数0.42)とRealMLP(0.35)だった([05_hyperparameter_tuning](notebooks/05_hyperparameter_tuning.ipynb)・[06_ensemble](notebooks/06_ensemble.ipynb))。
+- **公開OOFを点検してから導入した:** 予測値の平均・単体AUCなどで点検し、124本中1本を除外した。加えたときOOF(+0.00038)とPublic LB(+0.00043)が同じくらい伸び、甘いOOFによる崩れはなかった([07_public_oof_stacking](notebooks/07_public_oof_stacking.ipynb))。
 - **最終提出をCVで選んだ:** Public LB(約6万行)は0.0003未満の差を見分けられない。Public LBでのチームの順位は513位だったが、CVで選んだ提出でPrivate LBは52位になった。
 
 ### 各ノートブックの概要
 
 | No. | ノートブック | 内容 | 主な成果 |
 |---|---|---|---|
-| 00 | [Baseline](notebooks/00_baseline.ipynb) | 元の特徴量21個を単変量AUCの高い順に1つずつ足し、LightGBMの土台を決める | Genderを除く20個。OOF 0.95846 |
+| 00 | [Baseline](notebooks/00_baseline.ipynb) | 元の特徴量21個を単変量AUCの高い順に1つずつ足し、LightGBMのベースラインを決める | Genderを除く20個。OOF 0.95846 |
 | 01 | [EDA](notebooks/01_EDA.ipynb) | 全体像から生まれた2つの仮説(客層の違い・0点の意味)をEDAで確かめ、特徴量を作る | 「Personal Travelの乗客は評価に関係なく満足率約10%」→ ゲート特徴量の着想 |
 | 02 | [Preprocessing](notebooks/02_preprocessing.ipynb) | 欠損値の扱い、カテゴリ変数の型 | 欠損(0.04%)は補完しない。カテゴリはstr型からcategory型に変換 |
 | 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 採用した13種類の仮説・確認・コード、採否の基準、不採用168個の一覧、SHAP | OOF 0.95846 → 0.96041 |
@@ -43,8 +43,8 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 
 ### 特徴量エンジニアリングとアンサンブルの要点
 
-- **特徴量:** 採用した16個は、①条件で絞る(Business travelの乗客だけに、Seat comfort・Leg room service・Inflight entertainmentの平均を持たせるなど)、②似た乗客で数える・平均する(Flight Distanceの値ごとの満足率など)、③モデルで予想する(サービス評価の期待値)の3種類。最大の改善はFlight Distanceの値ごとの満足率(+0.00136)。不採用168個も含めた一覧は[03](notebooks/03_feature_engineering.ipynb)。
-- **アンサンブル:** 5モデルの単体のOOF AUCは0.9608〜0.9612とほぼ同じだった。木どうしの順位相関は0.98〜0.99と高く、TabPFNはほかの4モデルと0.96台と低い。2段目の係数はTabPFN 0.42・RealMLP 0.35で、木と違う予測をするモデルが重く使われた([06](notebooks/06_ensemble.ipynb))。
+- **特徴量:** 採用した16個は、①条件で絞る(Business travelの乗客だけに、Seat comfort・Leg room service・Inflight entertainmentの平均を持たせるなど)、②似た乗客で数える・平均する(Flight Distanceの値ごとの満足率など)、③モデルで予想する(サービス評価の期待値)の3種類。最大の改善はFlight Distanceの値ごとの満足率(+0.00136)。不採用168個も含めた一覧は[03_feature_engineering](notebooks/03_feature_engineering.ipynb)。
+- **アンサンブル:** 5モデルの単体のOOF AUCは0.9608〜0.9612とほぼ同じだった。木どうしの順位相関は0.98〜0.99と高く、TabPFNはほかの4モデルと0.96台と低い。2段目の係数はTabPFN 0.42・RealMLP 0.35で、木と違う予測をするモデルが重く使われた([06_ensemble](notebooks/06_ensemble.ipynb))。
 
 ## スコア推移
 
@@ -96,11 +96,11 @@ uv run kaggle competitions download -c playground-series-s6e10 -p data
 uv run python -m zipfile -e data/playground-series-s6e10.zip data/
 ```
 
-3. ノートブックを番号順(00 → 07)に実行する。手元のCPUで、00は約70分、そのほかは各数分〜30分ほどかかる。
+3. ノートブックを番号順(00 → 07)に実行する。手元のCPUで、00_baselineは約70分、そのほかは各数分〜30分ほどかかる。
 
-4. KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)のOOF・testの予測を `data/` に置く(04・06・07が読み込む)。CatBoostは、04が書き出す `data/features36_*.csv` を入力に `src/kaggle_gpu/train_catboost.py --run allcat_t21_cv42` で作る。RealMLP・TabPFNは公開ノートブック(04の4・5節に名前と変えた点)をもとに学習する。
+4. KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)のOOF・testの予測を `data/` に置く(04_modeling・06_ensemble・07_public_oof_stacking が読み込む)。CatBoostは、04_modelingが書き出す `data/features36_*.csv` を入力に `src/kaggle_gpu/train_catboost.py --run allcat_t21_cv42` で作る。RealMLP・TabPFNは公開ノートブック(04_modelingの4.・5.に名前と変えた点)をもとに学習する。
 
-5. 公開OOFは、`src/public_oof_sources.csv`・`src/late_public_oof_extraction.csv` の一覧から `data/pub_oof/` に取得し、06を `RUN_COLLECTION = True` で実行する(約3.5GB)。
+5. 公開OOFは、`src/public_oof_sources.csv`・`src/late_public_oof_extraction.csv` の一覧から `data/pub_oof/` に取得し、07_public_oof_stacking を `RUN_COLLECTION = True` で実行する(約3.5GB)。
 
 GPUや並列計算では足し算の順番が実行ごとに変わるため、再実行するとOOF AUCが小数第5〜6位で少しずれることがある。
 

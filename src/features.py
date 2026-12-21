@@ -5,7 +5,7 @@ notebooks/03_feature_engineering.ipynb を見る(最後のセルで、このフ�
 
 - FEATURE_BUILDERS: 特徴量の名前 → 関数(データを受け取り、足す列を返す)。
 - ADOPTED_FEATURES: 採用した順の名前。モデルは元の特徴量20個(BASE_FEATURES)+ADOPTED_FEATURESで学習する。
-- 値ごとの満足率(Target Encoding)は答えを使うので、FEATURE_BUILDERSでは元の値(キー)だけを置き、
+- 値ごとの満足率(Target Encoding)は答えを使うので、FEATURE_BUILDERSでは満足率に置き換える前の値だけを置き、
   学習のfoldごとに target_encode_in_folds で満足率に置き換える。
 """
 from pathlib import Path
@@ -69,16 +69,16 @@ def onboard_service_business_travel(df):
 
 # ② 似た乗客で数える・平均する
 
-# Target Encoding: 特徴量の名前 → (キーにする元の列, 強さm)。mは人数が少ない値の満足率を全体の満足率にどれだけ寄せるか
+# Target Encoding: 特徴量の名前 → (置き換える前の値にする元の列, 強さm)。mは人数が少ない値の満足率を全体の満足率にどれだけ寄せるか
 TARGET_ENCODING_SPECS = {"distance_satisfaction_rate": ("Flight Distance", 3),
                          "distance_class_satisfaction_rate": (["Flight Distance", "Class"], 3)}
 
 
 def target_encoding_key(name):
-    """Target Encodingのキー(元の値)を置く。満足率への置き換えは学習のfoldごとに行う。"""
+    """Target Encodingで満足率に置き換える前の値を置く。満足率への置き換えは学習のfoldごとに行う。"""
     def build(df):
         columns = TARGET_ENCODING_SPECS[name][0]
-        if isinstance(columns, list):  # 組み合わせは値を文字列でつないだキーにする(例: "1235|Business")
+        if isinstance(columns, list):  # 組み合わせは値を文字列でつないで1つの値にする(例: "1235|Business")
             return pd.DataFrame({name: df[columns].fillna(-1).astype(str).agg("|".join, axis=1)})
         return pd.DataFrame({name: df[columns]})
     return build
@@ -195,7 +195,7 @@ ADOPTED_FEATURES = list(FEATURE_BUILDERS)  # 採用した順(3seedで確認済�
 
 
 def build_feature_table(df, feature_names=ADOPTED_FEATURES, base_features=BASE_FEATURES):
-    """元の特徴量+指定した特徴量を並べ、カテゴリ列をcategory型にする(Target Encodingの列はキーのまま)。"""
+    """元の特徴量+指定した特徴量を並べ、カテゴリ列をcategory型にする(Target Encodingの列は満足率に置き換える前の値のまま)。"""
     X = pd.concat([df[base_features]] + [FEATURE_BUILDERS[name](df) for name in feature_names], axis=1)
     for c in CATEGORICAL_COLUMNS:
         if c in X:

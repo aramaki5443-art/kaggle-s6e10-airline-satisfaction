@@ -35,7 +35,7 @@ TUNED_XGBOOST_PARAMS = {**DEFAULT_XGBOOST_PARAMS, "max_depth": 10, "min_child_we
 
 def cross_validate_lightgbm(X, y, params=DEFAULT_LIGHTGBM_PARAMS, X_test=None, cv_seed=CV_SEED, verbose=True):
     """LightGBMを5分割で学習し、OOFとtestの予測(5回の平均)を返す。木の本数は検証foldのAUCで早期停止して決める。
-    Target Encodingの列があれば、foldごとに答えを見ない満足率へ置き換える(features.target_encode_in_folds)。"""
+    Target Encodingの列があれば、foldごとに、学習に使う行の答えだけで計算した満足率へ置き換える(features.target_encode_in_folds)。"""
     oof, test_prediction = np.zeros(len(y)), None if X_test is None else np.zeros(len(X_test))
     start = time.time()
     for k, (fit_rows, valid_rows) in enumerate(StratifiedKFold(N_SPLITS, shuffle=True, random_state=cv_seed).split(X, y)):

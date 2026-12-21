@@ -1,8 +1,8 @@
 """CatBoostをKaggleのGPUで5分割学習し、OOFとtestの予測を保存する(notebooks/04_modeling・05_hyperparameter_tuning で読み込む)。
 
-- 入力: notebooks/04_modeling で書き出した data/features36_train.csv・features36_test.csv(36個の特徴量。値ごとの満足率の2列はキーのまま)。
+- 入力: notebooks/04_modeling で書き出した data/features36_train.csv・features36_test.csv(36個の特徴量。値ごとの満足率の2列は、満足率に置き換える前の値のまま)。
   Kaggleでは、このCSVとこのスクリプトを非公開のデータセットにまとめて読み込ませる。
-- 値ごとの満足率の2列は、foldごとに答えを見ない値へ置き換える(target_encode・target_encode_in_folds は src/features.py と同じ処理)。
+- 値ごとの満足率の2列は、foldごとに、学習に使う行の答えだけで計算した満足率へ置き換える(target_encode・target_encode_in_folds は src/features.py と同じ処理)。
 - 元の特徴量20個はすべて文字列にしてカテゴリ扱いにする("allcat"。公開ノートブックの「全特徴量をカテゴリ扱い」を切り分けて採用、+0.000187)。
 - 学習率0.05、木の本数は検証foldでの早期停止(100本)。TUNED_PARAMS は tune_catboost.py の最良の試行(#21)。
 - RUNS の各行(名前, fold分割のseed, 元の特徴量20個だけか, 上書きするハイパラ, Flight Distance・カテゴリの扱い)を順に学習する。
