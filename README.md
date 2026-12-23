@@ -38,13 +38,8 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 | 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 採用した13種類の仮説・確認・コード、採否の基準、不採用168個の一覧、SHAP | OOF 0.95846 → 0.96046 |
 | 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、単体の予測の精度と予測の似かたを比べる | 5モデルとも0.9604〜0.9612、木どうしだけが似ている |
 | 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整し、単体のOOFが上がるかを確かめる | 3モデルとも単体のOOFが上がった(LightGBM +0.000388) |
-| 06 | [Ensemble](notebooks/06_ensemble.ipynb) | 5モデルをスタッキング(ロジスティック回帰)で混ぜ、1モデルずつ抜いて役割を確かめる。ハイパーパラメータ調整で上がった分が混ぜても残るかも確かめる | OOF 0.961685。調整で上がった単体のOOFは、混ぜると約1/9に縮む |
+| 06 | [Ensemble](notebooks/06_ensemble.ipynb) | 5モデルをスタッキング(ロジスティック回帰)で混ぜ、1モデルずつ抜いて役割を確かめる。ハイパーパラメータ調整で上がった分が混ぜても残るかも確かめる | OOF 0.961685。調整で上がった単体のOOFは、混ぜると大きく縮む(LightGBMは約1/9) |
 | 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検・形の統一・メンバー選び・混ぜ方の調整、最終提出の選び方 | 226本。OOF 0.962266 |
-
-### 特徴量エンジニアリングとアンサンブルの要点
-
-- **特徴量:** 採用した16個は、①条件で絞る(Business travelの乗客だけに、Seat comfort・Leg room service・Inflight entertainmentの平均を持たせるなど)、②似た乗客で数える・平均する(Flight Distanceの値ごとの満足率など)、③モデルで予想する(サービス評価の期待値)の3種類。最大の改善はFlight Distanceの値ごとの満足率(+0.00136)。不採用168個も含めた一覧は[03_feature_engineering](notebooks/03_feature_engineering.ipynb)。
-- **アンサンブル:** 5モデルの単体のOOF AUCは0.9608〜0.9612とほぼ同じだった。木どうしの順位相関は0.98〜0.99と高く、RealMLP・TabPFNは、木との相関が0.961〜0.971と低い。スタッキングでの各モデルの重みはTabPFN 0.42・RealMLP 0.35で、木と違う予測をするモデルが重く使われた([06_ensemble](notebooks/06_ensemble.ipynb))。
 
 ## スコア推移
 
@@ -52,8 +47,8 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 |---|---|---:|---:|
 | ベースライン | 元の特徴量20個のLightGBM | 0.95846 | 0.95910(76%) |
 | 特徴量エンジニアリング | 16個を追加(36個)、3seedの採否基準 | 0.96046 | 0.96102(47%) |
-| RealMLPの導入 | LightGBMと混ぜる | +0.000888(混ぜた伸び) | 0.96192(31%) |
-| LightGBMのハイパーパラメータ調整 | Optuna 50試行 | +0.000046(混ぜた伸び) | 0.96189(32%) |
+| RealMLPの導入 | LightGBMと混ぜる | +0.000888(LightGBM単体から) | 0.96192(31%) |
+| LightGBMのハイパーパラメータ調整 | Optuna 50試行 | +0.000046(RealMLPと混ぜたときの伸び) | 0.96189(32%) |
 | 5モデルのスタック | XGBoost・CatBoost・TabPFNを追加 | 0.961685 | 0.96208(29%) |
 | 公開OOFの導入 | 点検に合格した222本を追加、混ぜ方の調整 | 0.962266 | **0.96239(1.4%、52位)** |
 
@@ -98,11 +93,11 @@ uv run python -m zipfile -e data/playground-series-s6e10.zip data/
 
 3. ノートブックを番号順(00 → 07)に実行する。手元のCPUで、00_baselineは約70分、そのほかは各数分〜30分ほどかかる。
 
-4. KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)のOOF・testの予測を `data/` に置く(04_modeling・06_ensemble・07_public_oof_stacking が読み込む)。CatBoostは、04_modelingが書き出す `data/features36_*.csv` を入力に `src/kaggle_gpu/train_catboost.py --run allcat_t21_cv42`(調整後、`oof_catboost_tuned.npy`)と `--run allcat_cv42`(調整前、`oof_catboost_default.npy`)で作る。RealMLP・TabPFNは公開ノートブック(04_modelingの4.・5.に名前と変えた点)をもとに学習する。
+4. KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)のOOF・testの予測を `data/` に置く。CatBoostは `src/kaggle_gpu/train_catboost.py --run allcat_t21_cv42`(調整後)・`--run allcat_cv42`(調整前)で作る。RealMLP・TabPFNは公開ノートブックをもとに学習する(04_modelingの4.・5.)。
 
-5. 公開OOFは、`src/public_oof_sources.csv`・`src/late_public_oof_extraction.csv` の一覧から `data/pub_oof/` に取得し、07_public_oof_stacking を `RUN_COLLECTION = True` で実行する(約3.5GB)。
+5. 公開OOFは、`src/public_oof_sources.csv`・`src/late_public_oof_extraction.csv` の一覧から、それぞれ `data/pub_oof/raw/`・`data/pub_oof/raw_late/` に取得し、07を `RUN_COLLECTION = True` で実行する(約3.5GB)。
 
-手元のCPUで計算する部分は、03〜07を再実行し、コンペ期間中と同じOOF AUCになることを確かめた(2026-12-23)。ただし、特徴量 `expected_legroom` は、コンペ期間中に作ったときは、fold3だけが1スレッドで計算されていた(ほかのfoldは4スレッド)。そのため作り直すとfold3の値が変わり、03のLightGBMのOOF AUCはコンペ期間中の0.960458ではなく0.960408になる(今のコードは4スレッドに固定)。KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)は、学び直すと計算の順番の違いで、OOF AUCが小数第5〜6位で少しずれることがある。
+CPUで計算する部分は、03〜07を再実行し、コンペ期間中と同じOOF AUCになることを確かめた(2026-12-23)。ただし、特徴量 `expected_legroom` はコンペ期間中にfold3だけ1スレッドで計算していたため、作り直すと03のLightGBMは0.960458ではなく0.960408になる。GPUのモデルは、学び直すとOOF AUCが小数第5〜6位でずれることがある。
 
 ## 外部情報の扱い
 
