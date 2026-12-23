@@ -157,8 +157,9 @@ def make_expected_rating(rating_column):
     y = train_and_test[rating_column].astype(int).values
     expected = np.zeros(len(X))
     for k, (fit_rows, apply_rows) in enumerate(KFold(5, shuffle=True, random_state=0).split(X)):
+        # スレッド数で足し算の順番が変わり、別の決定木になることがあるので、元の実験の既定と同じ4に固定する
         model = lgb.LGBMClassifier(objective="multiclass" if len(np.unique(y)) > 2 else "binary", learning_rate=0.1,
-                                   n_estimators=2000, random_state=0, verbose=-1)
+                                   n_estimators=2000, random_state=0, verbose=-1, n_jobs=4)
         stop_rows = np.random.default_rng(k).random(len(fit_rows)) < 0.1  # 木の本数を決める行(学習側の1割)
         model.fit(X.iloc[fit_rows[~stop_rows]], y[fit_rows[~stop_rows]], eval_X=(X.iloc[fit_rows[stop_rows]],),
                   eval_y=(y[fit_rows[stop_rows]],), callbacks=[lgb.early_stopping(50, verbose=False)])
