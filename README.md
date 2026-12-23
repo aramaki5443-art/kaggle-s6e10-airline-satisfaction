@@ -36,7 +36,7 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 | 01 | [EDA](notebooks/01_EDA.ipynb) | 全体像から生まれた2つの仮説(客層の違い・0点の意味)をEDAで確かめ、特徴量を作る | 「Personal Travelの乗客は評価に関係なく満足率約10%」→ ゲート特徴量の着想 |
 | 02 | [Preprocessing](notebooks/02_preprocessing.ipynb) | 欠損値の扱い、カテゴリ変数の型 | 欠損(0.04%)は補完しない。カテゴリはstr型からcategory型に変換 |
 | 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 採用した13種類の仮説・確認・コード、採否の基準、不採用168個の一覧、SHAP | OOF 0.95846 → 0.96046 |
-| 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、単体の予測の精度と予測の似かたを比べる | 5モデルとも0.9604〜0.9612、木どうしだけが似ている |
+| 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、単体の予測の精度と予測の似かたを比べる | 5モデルとも0.96046〜0.96119、木どうしだけが似ている |
 | 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整し、単体のOOFが上がるかを確かめる | 3モデルとも単体のOOFが上がった(LightGBM +0.000388) |
 | 06 | [Ensemble](notebooks/06_ensemble.ipynb) | 5モデルをスタッキング(ロジスティック回帰)で混ぜ、1モデルずつ抜いて役割を確かめる。ハイパーパラメータ調整で上がった分が混ぜても残るかも確かめる | OOF 0.961685。調整で上がった単体のOOFは、混ぜると大きく縮む(LightGBMは約1/9) |
 | 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検・形の統一・メンバー選び・混ぜ方の調整、最終提出の選び方 | 226本。OOF 0.962266 |
