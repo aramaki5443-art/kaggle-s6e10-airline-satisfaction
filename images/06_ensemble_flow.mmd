@@ -1,0 +1,23 @@
+flowchart TB
+  subgraph S1["1段目: 5種類のモデルで予測を作る"]
+    direction LR
+    TR["train<br>特徴量+答え"] --> M["5種類のモデル<br>LightGBM・XGBoost・CatBoost<br>RealMLP・TabPFN<br>(各種類5回学習)"]
+    TE["test<br>特徴量のみ"] --> M
+    M --> OOF["OOFを算出<br>trainの各行の予測<br>(5列)"]
+    M --> TP["testの予測を算出<br>5回分の平均<br>(5列)"]
+  end
+  subgraph S2["2段目: 重みを学んで混ぜる"]
+    direction LR
+    LO1["OOFをlogitに変換<br>log(p/(1−p))"] --> LR["ロジスティック回帰で<br>重みを学ぶ<br>(trainの全行)"]
+    Y["trainの答え"] --> LR
+    LR --> W["種類ごとの重みを算出"]
+    LO1 -.-> CV["成績を測る(提出には使わない)<br>4つで重みを学び、<br>残り1つで採点を5回"]
+    CV -.-> AUC["スタックのOOF AUCを算出<br>(モデルを抜いたときの<br>比較にも使う)"]
+    LO2["testの予測を<br>logitに変換"] --> MIX["行ごとに、5種類のlogitに<br>それぞれ重みをかけて合計<br>(+切片)"]
+    W --> MIX
+    MIX --> SIG["確率に戻す<br>1/(1+e^−合計)"]
+  end
+  OOF ~~~ S2
+  OOF --> LO1
+  TP --> LO2
+  SIG --> SUB["各行の満足の確率を算出<br>→ 提出 → Kaggleが採点(LB)"]
