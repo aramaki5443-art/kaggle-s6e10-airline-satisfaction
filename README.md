@@ -102,7 +102,7 @@ uv run python -m zipfile -e data/playground-series-s6e10.zip data/
 
 5. 公開OOFは、`src/public_oof_sources.csv`・`src/late_public_oof_extraction.csv` の一覧から `data/pub_oof/` に取得し、07_public_oof_stacking を `RUN_COLLECTION = True` で実行する(約3.5GB)。
 
-手元のCPUで計算する部分は、03〜07を再実行し、記録と同じOOF AUCになることを確かめた(2026-12-23)。ただし、特徴量 `expected_legroom` は、元の実験ではfold3だけが1スレッドで計算されていた(ほかのfoldは4スレッド)。そのため作り直すとfold3の値が変わり、03のLightGBMのOOF AUCは記録の0.960458ではなく0.960408になる(今のコードは4スレッドに固定)。KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)は、学び直すと計算の順番の違いで、OOF AUCが小数第5〜6位で少しずれることがある。
+手元のCPUで計算する部分は、03〜07を再実行し、コンペ期間中と同じOOF AUCになることを確かめた(2026-12-23)。ただし、特徴量 `expected_legroom` は、コンペ期間中に作ったときは、fold3だけが1スレッドで計算されていた(ほかのfoldは4スレッド)。そのため作り直すとfold3の値が変わり、03のLightGBMのOOF AUCはコンペ期間中の0.960458ではなく0.960408になる(今のコードは4スレッドに固定)。KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)は、学び直すと計算の順番の違いで、OOF AUCが小数第5〜6位で少しずれることがある。
 
 ## 外部情報の扱い
 
