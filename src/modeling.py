@@ -180,14 +180,14 @@ STACKER_LIGHTGBM_PARAMS = dict(objective="binary", learning_rate=0.03, num_leave
 
 
 def train_lightgbm_stacker(X_fit, y_fit):
-    """重みを学ぶ浅いLightGBM。木の本数は学習側の1割で決める(採点するfoldの答えは使わない)。"""
+    """重みを学ぶ小さいLightGBM(葉15枚まで・葉1枚に2,000行以上)。木の本数は学習側の1割で決める(採点するfoldの答えは使わない)。"""
     X_train, X_stop, y_train, y_stop = train_test_split(X_fit, y_fit, test_size=0.1, stratify=y_fit, random_state=0)
     return lgb.train(STACKER_LIGHTGBM_PARAMS, lgb.Dataset(X_train, y_train), 5000, valid_sets=[lgb.Dataset(X_stop, y_stop)],
                      callbacks=[lgb.early_stopping(100, verbose=False)])
 
 
 def cross_validate_final_stack(logits, y, C=0.003, lightgbm_weight=0.2, meta_seed=7):
-    """最終のスタッキング: 重みを学ぶロジスティック回帰8割+浅いLightGBM2割(それぞれ平均0・標準偏差1にそろえて足す)を5分割で評価する。"""
+    """最終のスタッキング: 重みを学ぶロジスティック回帰8割+小さいLightGBM2割(それぞれ平均0・標準偏差1にそろえて足す)を5分割で評価する。"""
     logistic_oof, lightgbm_oof, best_iterations = np.zeros(len(y)), np.zeros(len(y)), []
     for fit_rows, valid_rows in StratifiedKFold(5, shuffle=True, random_state=meta_seed).split(logits, y):
         logistic_oof[valid_rows] = LogisticRegression(C=C, max_iter=2000).fit(logits[fit_rows], y[fit_rows]).decision_function(logits[valid_rows])
