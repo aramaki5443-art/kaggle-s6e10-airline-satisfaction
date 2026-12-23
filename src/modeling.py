@@ -1,4 +1,4 @@
-"""学習と評価の共通処理: 5分割の交差検証(LightGBM・XGBoost)、採用したハイパラ、Optunaの探索、2段目のスタッキング。
+"""学習と評価の共通処理: 5分割の交差検証(LightGBM・XGBoost)、採用したハイパーパラメータ、Optunaの探索、2段目のスタッキング。
 
 ノートブック(notebooks/03〜07)から読み込んで使う。分け方はどのモデルも StratifiedKFold(5, shuffle=True, random_state=42) にそろえ、
 同じ行どうしでOOF(各行を、その行を学習していないモデルで予測した値)を比べたり混ぜたりできるようにしている。
@@ -74,7 +74,7 @@ def rank_correlation_table(predictions):
     return pd.DataFrame([[spearmanr(predictions[a], predictions[b])[0] for b in names] for a in names], index=names, columns=names)
 
 
-# Optunaのハイパラ探索(5分割のOOF AUCを最大にする。見込みの薄い試行はfoldの途中で打ち切る)
+# Optunaのハイパーパラメータ探索(5分割のOOF AUCを最大にする。見込みの薄い試行はfoldの途中で打ち切る)
 
 def prepare_tuning_folds(X, y):
     """探索のたびにTarget Encodingを計算し直さないよう、5つのfoldを先に作っておく。"""
@@ -108,7 +108,7 @@ def suggest_xgboost_params(trial):
 
 
 def run_optuna_search(model_name, folds, y, n_trials, storage, study_name):
-    """model_name("lightgbm" か "xgboost")のハイパラをTPEで探す。1試行目は既定の設定。結果はstorage(SQLite)に保存し、続きから再開できる。"""
+    """model_name("lightgbm" か "xgboost")のハイパーパラメータをTPEで探す。1試行目は既定の設定。結果はstorage(SQLite)に保存し、続きから再開できる。"""
     defaults = {"lightgbm": dict(num_leaves=31, min_child_samples=20, reg_lambda=1e-3, reg_alpha=1e-3, min_split_gain=0.0, max_bin=255,
                                  subsample=1.0, colsample_bytree=1.0),
                 "xgboost": dict(max_depth=6, min_child_weight=1.0, reg_lambda=1.0, reg_alpha=1e-3, gamma=0.0, max_bin=255,

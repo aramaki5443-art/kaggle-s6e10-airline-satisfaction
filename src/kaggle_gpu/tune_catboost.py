@@ -1,7 +1,7 @@
-"""CatBoost(全特徴量をカテゴリ扱い)のハイパラを、KaggleのGPUでOptunaにより探す(notebooks/05_hyperparameter_tuning の3節)。
+"""CatBoost(全特徴量をカテゴリ扱い)のハイパーパラメータを、KaggleのGPUでOptunaにより探す(notebooks/05_hyperparameter_tuning の3節)。
 
 - データ・値ごとの満足率の置き換え・全特徴量のカテゴリ化は train_catboost.py と同じ。分け方はseed 42の5分割、学習率0.05、早期停止100本。
-- 探すハイパラ: depth 4〜10・l2_leaf_reg 1〜30・border_count 32/64/128/254・random_strength 0.1〜10・bagging_temperature 0〜1・
+- 探すハイパーパラメータ: depth 4〜10・l2_leaf_reg 1〜30・border_count 32/64/128/254・random_strength 0.1〜10・bagging_temperature 0〜1・
   max_ctr_complexity 1〜4(カテゴリを何個まで組み合わせて集計するか)。1試行目は既定の設定。
 - 途中のfoldまでの平均AUCが過去の中央値より低ければ打ち切る。KaggleのGPUの12時間の上限に収まるよう、10.8時間で新しい試行を止める。
 - 結果: 最良の試行#21(depth 7・l2 24.9・border 254・random_strength 0.17・bagging_temperature 0.42・max_ctr_complexity 4)が
