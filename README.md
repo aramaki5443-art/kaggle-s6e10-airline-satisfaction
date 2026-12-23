@@ -24,7 +24,7 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 主な判断は次の4つ。
 
 - **ブレを測ってから採否の基準を決めた:** fold分割の乱数(seed)を変えるだけで、特徴量の「あり−なし」の差が約0.00005揺れた。そこで3つのseedで判定する基準を設け、のちのハイパーパラメータ・公開OOFの採否にも同じ考え方を使った([03_feature_engineering](notebooks/03_feature_engineering.ipynb))。
-- **単体モデルの強化より、仕組みの違うモデルに時間を使った:** LightGBMのハイパーパラメータ調整で単体は+0.00041伸びたが、RealMLPと混ぜると+0.000042に縮んだ。5モデルのスタックで重く使われたのは、木と仕組みの違うTabPFN(係数0.42)とRealMLP(0.35)だった([05_hyperparameter_tuning](notebooks/05_hyperparameter_tuning.ipynb)・[06_ensemble](notebooks/06_ensemble.ipynb))。
+- **単体モデルの強化より、仕組みの違うモデルに時間を使った:** LightGBMのハイパーパラメータ調整で単体は+0.00041伸びたが、RealMLPと混ぜると+0.000042に縮んだ。5モデルのスタックで重く使われたのは、木と仕組みの違うTabPFN(重み0.42)とRealMLP(0.35)だった([05_hyperparameter_tuning](notebooks/05_hyperparameter_tuning.ipynb)・[06_ensemble](notebooks/06_ensemble.ipynb))。
 - **公開OOFを点検してから導入した:** 予測値の平均・単体AUCなどで点検し、124本中1本を除外した。加えたときOOF(+0.00038)とPublic LB(+0.00043)が同じくらい伸び、甘いOOFによる崩れはなかった([07_public_oof_stacking](notebooks/07_public_oof_stacking.ipynb))。
 - **最終提出をCVで選んだ:** Public LB(約6万行)は0.0003未満の差を見分けられない。Public LBでのチームの順位は513位だったが、CVで選んだ提出でPrivate LBは52位になった。
 
@@ -44,7 +44,7 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 ### 特徴量エンジニアリングとアンサンブルの要点
 
 - **特徴量:** 採用した16個は、①条件で絞る(Business travelの乗客だけに、Seat comfort・Leg room service・Inflight entertainmentの平均を持たせるなど)、②似た乗客で数える・平均する(Flight Distanceの値ごとの満足率など)、③モデルで予想する(サービス評価の期待値)の3種類。最大の改善はFlight Distanceの値ごとの満足率(+0.00136)。不採用168個も含めた一覧は[03_feature_engineering](notebooks/03_feature_engineering.ipynb)。
-- **アンサンブル:** 5モデルの単体のOOF AUCは0.9608〜0.9612とほぼ同じだった。木どうしの順位相関は0.98〜0.99と高く、TabPFNはほかの4モデルと0.96台と低い。2段目の係数はTabPFN 0.42・RealMLP 0.35で、木と違う予測をするモデルが重く使われた([06_ensemble](notebooks/06_ensemble.ipynb))。
+- **アンサンブル:** 5モデルの単体のOOF AUCは0.9608〜0.9612とほぼ同じだった。木どうしの順位相関は0.98〜0.99と高く、RealMLP・TabPFNは、木との相関が0.961〜0.971と低い。スタッキングでの各モデルの重みはTabPFN 0.42・RealMLP 0.35で、木と違う予測をするモデルが重く使われた([06_ensemble](notebooks/06_ensemble.ipynb))。
 
 ## スコア推移
 
