@@ -89,7 +89,7 @@ def read_raw_public_oof(raw_dir, n_train, named_pairs=()):
 
 def save_unique_public_oof(candidates, reference_dirs, out_dir, n_train, n_test, duplicate_correlation=0.9999):
     """候補を同じ形に書き直して out_dir に保存し、採否の表を返す。
-    外すもの: 行数・範囲が合わない / 名前に stack・blend を含む(それ自体が2段目の結果) /
+    外すもの: 行数・範囲が合わない / 名前に stack・blend を含む(それ自体がスタッキングの結果) /
     既存(reference_dirs)か先に採用したものとlogitの相関が duplicate_correlation 以上(同じ予測の写し)。"""
     sample_rows = np.random.default_rng(0).choice(n_train, 100000, replace=False)
     kept_names, kept = [], []
@@ -107,7 +107,7 @@ def save_unique_public_oof(candidates, reference_dirs, out_dir, n_train, n_test,
         if len(oof) != n_train or len(test) != n_test or np.isnan(oof).any() or np.isnan(test).any() or oof.min() < 0 or oof.max() > 1:
             rows.append({**row, "judgement": "形が合わない"}); continue
         if any(word in name.lower() for word in ("stack", "blend")):
-            rows.append({**row, "judgement": "除外(2段目の結果)"}); continue
+            rows.append({**row, "judgement": "除外(スタッキングの結果)"}); continue
         logit = to_logit(oof[sample_rows]); logit = (logit - logit.mean()) / logit.std()
         if kept:
             correlations = np.array(kept) @ logit / len(logit)

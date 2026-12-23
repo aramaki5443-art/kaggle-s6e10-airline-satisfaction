@@ -1,4 +1,4 @@
-"""学習と評価の共通処理: 5分割の交差検証(LightGBM・XGBoost)、採用したハイパーパラメータ、Optunaの探索、2段目のスタッキング。
+"""学習と評価の共通処理: 5分割の交差検証(LightGBM・XGBoost)、採用したハイパーパラメータ、Optunaの探索、スタッキング。
 
 ノートブック(notebooks/03〜07)から読み込んで使う。分け方はどのモデルも StratifiedKFold(5, shuffle=True, random_state=42) にそろえ、
 同じ行どうしでOOF(各行を、その行を学習していないモデルで予測した値)を比べたり混ぜたりできるようにしている。
@@ -141,7 +141,7 @@ def run_optuna_search(model_name, folds, y, n_trials, storage, study_name):
     return study
 
 
-# 2段目(スタッキング): 1段目のOOFのlogitから、答えに一番合う重みを学ぶ
+# スタッキング: 各モデルのOOFのlogitから、答えに一番合う重みを学ぶ
 
 def to_logit(p):
     p = np.clip(np.asarray(p, dtype=float), 1e-6, 1 - 1e-6)
@@ -153,7 +153,7 @@ def standardize(v):
 
 
 def cross_validate_logistic_stack(logits, y, C=1.0, meta_seed=7, max_iter=1000):
-    """2段目のロジスティック回帰を「4つで重みを学び、残り1つで採点」×5回で評価し、(スタックのOOF, foldごとの係数)を返す。
+    """重みを学ぶロジスティック回帰を「4つで重みを学び、残り1つで採点」×5回で評価し、(スタックのOOF, foldごとの重み)を返す。
     重みを決めた行で採点すると点数が甘くなるので、提出用とは別にこの方法で測る。"""
     stack_oof, coefficients = np.zeros(len(y)), []
     for fit_rows, valid_rows in StratifiedKFold(5, shuffle=True, random_state=meta_seed).split(logits, y):
@@ -180,14 +180,14 @@ STACKER_LIGHTGBM_PARAMS = dict(objective="binary", learning_rate=0.03, num_leave
 
 
 def train_lightgbm_stacker(X_fit, y_fit):
-    """2段目の浅いLightGBM。木の本数は学習側の1割で決める(採点するfoldの答えは使わない)。"""
+    """重みを学ぶ浅いLightGBM。木の本数は学習側の1割で決める(採点するfoldの答えは使わない)。"""
     X_train, X_stop, y_train, y_stop = train_test_split(X_fit, y_fit, test_size=0.1, stratify=y_fit, random_state=0)
     return lgb.train(STACKER_LIGHTGBM_PARAMS, lgb.Dataset(X_train, y_train), 5000, valid_sets=[lgb.Dataset(X_stop, y_stop)],
                      callbacks=[lgb.early_stopping(100, verbose=False)])
 
 
 def cross_validate_final_stack(logits, y, C=0.003, lightgbm_weight=0.2, meta_seed=7):
-    """最終の2段目: ロジスティック回帰8割+浅いLightGBM2割(それぞれ平均0・標準偏差1にそろえて足す)を5分割で評価する。"""
+    """最終のスタッキング: 重みを学ぶロジスティック回帰8割+浅いLightGBM2割(それぞれ平均0・標準偏差1にそろえて足す)を5分割で評価する。"""
     logistic_oof, lightgbm_oof, best_iterations = np.zeros(len(y)), np.zeros(len(y)), []
     for fit_rows, valid_rows in StratifiedKFold(5, shuffle=True, random_state=meta_seed).split(logits, y):
         logistic_oof[valid_rows] = LogisticRegression(C=C, max_iter=2000).fit(logits[fit_rows], y[fit_rows]).decision_function(logits[valid_rows])
@@ -199,7 +199,7 @@ def cross_validate_final_stack(logits, y, C=0.003, lightgbm_weight=0.2, meta_see
 
 
 def fit_final_stack_and_predict(oof_logits, y, test_logits, best_iterations, C=0.003, lightgbm_weight=0.2, lightgbm_seeds=5):
-    """提出用: trainの全行で2段目を学び直し、testの満足の確率を返す。LightGBMの木の本数は評価時の平均×1.1、seedを変えた平均。"""
+    """提出用: trainの全行でスタッキングを学び直し、testの満足の確率を返す。LightGBMの木の本数は評価時の平均×1.1、seedを変えた平均。"""
     logistic_test = LogisticRegression(C=C, max_iter=2000).fit(oof_logits, y).decision_function(test_logits)
     n_trees = int(np.mean(best_iterations) * 1.1)
     lightgbm_test = np.mean([lgb.train({**STACKER_LIGHTGBM_PARAMS, "seed": seed}, lgb.Dataset(oof_logits, y), n_trees).predict(test_logits, raw_score=True)
