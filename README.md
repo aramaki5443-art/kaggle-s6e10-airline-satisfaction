@@ -98,7 +98,7 @@ uv run python -m zipfile -e data/playground-series-s6e10.zip data/
 
 3. ノートブックを番号順(00 → 07)に実行する。手元のCPUで、00_baselineは約70分、そのほかは各数分〜30分ほどかかる。
 
-4. KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)のOOF・testの予測を `data/` に置く(04_modeling・06_ensemble・07_public_oof_stacking が読み込む)。CatBoostは、04_modelingが書き出す `data/features36_*.csv` を入力に `src/kaggle_gpu/train_catboost.py --run allcat_t21_cv42` で作る。RealMLP・TabPFNは公開ノートブック(04_modelingの4.・5.に名前と変えた点)をもとに学習する。
+4. KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)のOOF・testの予測を `data/` に置く(04_modeling・06_ensemble・07_public_oof_stacking が読み込む)。CatBoostは、04_modelingが書き出す `data/features36_*.csv` を入力に `src/kaggle_gpu/train_catboost.py --run allcat_t21_cv42`(調整後、`oof_catboost_tuned.npy`)と `--run allcat_cv42`(調整前、`oof_catboost_default.npy`)で作る。RealMLP・TabPFNは公開ノートブック(04_modelingの4.・5.に名前と変えた点)をもとに学習する。
 
 5. 公開OOFは、`src/public_oof_sources.csv`・`src/late_public_oof_extraction.csv` の一覧から `data/pub_oof/` に取得し、07_public_oof_stacking を `RUN_COLLECTION = True` で実行する(約3.5GB)。
 
