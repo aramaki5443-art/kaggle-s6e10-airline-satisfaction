@@ -24,7 +24,7 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 主な判断は次の4つ。
 
 - **ブレを測ってから採否の基準を決めた:** fold分割の乱数(seed)を変えるだけで、特徴量の「あり−なし」の差が約0.00005揺れた。そこで3つのseedで判定する基準を設け、のちのハイパーパラメータ・公開OOFの採否にも同じ考え方を使った([03_feature_engineering](notebooks/03_feature_engineering.ipynb))。
-- **単体モデルの強化より、仕組みの違うモデルに時間を使った:** LightGBMのハイパーパラメータ調整で単体は+0.00041伸びたが、RealMLPと混ぜると+0.000042に縮んだ。5モデルのスタックで重く使われたのは、木と仕組みの違うTabPFN(重み0.42)とRealMLP(0.35)だった([05_hyperparameter_tuning](notebooks/05_hyperparameter_tuning.ipynb)・[06_ensemble](notebooks/06_ensemble.ipynb))。
+- **単体モデルの強化より、仕組みの違うモデルに時間を使った:** LightGBMのハイパーパラメータ調整で単体は+0.00041伸びたが、RealMLPと混ぜると+0.000046に縮んだ。5モデルのスタックで重く使われたのは、木と仕組みの違うTabPFN(重み0.42)とRealMLP(0.35)だった([05_hyperparameter_tuning](notebooks/05_hyperparameter_tuning.ipynb)・[06_ensemble](notebooks/06_ensemble.ipynb))。
 - **公開OOFを点検してから導入した:** 予測値の平均・単体AUCなどで点検し、124本中1本を除外した。加えたときOOF(+0.00038)とPublic LB(+0.00043)が同じくらい伸び、甘いOOFによる崩れはなかった([07_public_oof_stacking](notebooks/07_public_oof_stacking.ipynb))。
 - **最終提出をCVで選んだ:** Public LB(約6万行)は0.0003未満の差を見分けられない。Public LBでのチームの順位は513位だったが、CVで選んだ提出でPrivate LBは52位になった。
 
@@ -38,7 +38,7 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 | 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 採用した13種類の仮説・確認・コード、採否の基準、不採用168個の一覧、SHAP | OOF 0.95846 → 0.96046 |
 | 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、単体の予測の精度と予測の似かたを比べる | 5モデルとも0.9604〜0.9612、木どうしだけが似ている |
 | 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整し、単体のOOFが上がるかを確かめる | 3モデルとも単体のOOFが上がった(LightGBM +0.000388) |
-| 06 | [Ensemble](notebooks/06_ensemble.ipynb) | 5モデルを2段目のロジスティック回帰で混ぜ、1モデルずつ抜いて役割を確かめる。ハイパーパラメータ調整で上がった分が混ぜても残るかも確かめる | OOF 0.961685。調整で上がった単体のOOFは、混ぜると約1/9に縮む |
+| 06 | [Ensemble](notebooks/06_ensemble.ipynb) | 5モデルをスタッキング(ロジスティック回帰)で混ぜ、1モデルずつ抜いて役割を確かめる。ハイパーパラメータ調整で上がった分が混ぜても残るかも確かめる | OOF 0.961685。調整で上がった単体のOOFは、混ぜると約1/9に縮む |
 | 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検・形の統一・メンバー選び・混ぜ方の調整、最終提出の選び方 | 226本。OOF 0.962266 |
 
 ### 特徴量エンジニアリングとアンサンブルの要点
@@ -53,7 +53,7 @@ EDAで客層ごとの偏りを調べたあと、LightGBMで特徴量を1つず�
 | ベースライン | 元の特徴量20個のLightGBM | 0.95846 | 0.95910(76%) |
 | 特徴量エンジニアリング | 16個を追加(36個)、3seedの採否基準 | 0.96046 | 0.96102(47%) |
 | RealMLPの導入 | LightGBMと混ぜる | +0.000888(混ぜた伸び) | 0.96192(31%) |
-| LightGBMのハイパーパラメータ調整 | Optuna 50試行 | +0.000042(混ぜた伸び) | 0.96189(32%) |
+| LightGBMのハイパーパラメータ調整 | Optuna 50試行 | +0.000046(混ぜた伸び) | 0.96189(32%) |
 | 5モデルのスタック | XGBoost・CatBoost・TabPFNを追加 | 0.961685 | 0.96208(29%) |
 | 公開OOFの導入 | 点検に合格した222本を追加、混ぜ方の調整 | 0.962266 | **0.96239(1.4%、52位)** |
 
