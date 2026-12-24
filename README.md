@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 |---|---|
 | コンペ | [Kaggle Playground Series S6E10「Predicting Airline Satisfaction」](https://www.kaggle.com/competitions/playground-series-s6e10)(2026年10月) |
-| 課題 | 乗客の属性・遅延・サービス評価13項目から、満足したかを当てる二値分類 |
+| 課題 | 乗客の属性・遅延時間・サービス評価13項目から、満足したかを当てる二値分類 |
 | データ | 人工データ。train 699,635行・test 299,844行。満足の割合は約44% |
 | 評価指標 | AUC(満足の客を不満の客より上位に並べられたか。1に近いほど良い) |
 | 最終手法 | 自分の4モデル+点検に合格した公開OOF 222本のスタッキング(ロジスティック回帰8割+小さいLightGBM2割) |
