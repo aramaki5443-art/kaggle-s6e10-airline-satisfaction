@@ -13,18 +13,7 @@
 
 ## アプローチ
 
-### 分析の進め方
-
-EDAで客層ごとの偏りを調べ、LightGBMで特徴量を1つずつ足して判定した。伸びが鈍ったら仕組みの違うモデル(ニューラルネット・TabPFN)を足し、最後に公開OOFを点検して加えた。
-
-主な判断は次の4つ。
-
-- **ブレを測ってから採否の基準を決めた:** fold分割の乱数(seed)を変えるだけで、特徴量の効果が約0.00005揺れた。そこで3つのseedの平均で判定する基準を作った([03](notebooks/03_feature_engineering.ipynb))。
-- **単体の強化より、仕組みの違うモデルに時間を使った:** LightGBMの調整で単体は+0.00041伸びたが、RealMLPと混ぜると+0.000046に縮んだ。スタックで重く使われたのは、木と仕組みの違うTabPFN(重み0.42)とRealMLP(0.35)だった([05](notebooks/05_hyperparameter_tuning.ipynb)・[06](notebooks/06_ensemble.ipynb))。
-- **公開OOFを点検してから導入した:** 行数・欠損・単体AUCで点検し、124本中1本を除外した。加えるとOOF(+0.00038)とPublic LB(+0.00043)が同じくらい伸びた([07](notebooks/07_public_oof_stacking.ipynb))。
-- **最終提出をCVで選んだ:** Public LB(約6万行)では0.0003未満の差を見分けられない。Public LBの順位は513位だったが、Private LBは52位になった。
-
-### 各ノートブックの概要
+工程ごとにノートブックにまとめた。詳しい内容は各ノートブック、実際に取り組んだ順番はスコア推移の表を参照。
 
 | No. | ノートブック | 内容 | 主な成果 |
 |---|---|---|---|
@@ -36,6 +25,13 @@ EDAで客層ごとの偏りを調べ、LightGBMで特徴量を1つずつ足し�
 | 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整する | 3モデルとも単体のOOFが上がった(LightGBM +0.000388) |
 | 06 | [Ensemble](notebooks/06_ensemble.ipynb) | 5モデルのスタッキング、1モデルずつ抜いた比較、調整で上がった分が混ぜても残るか | OOF 0.961685。調整で上がった単体のOOFは、混ぜると大きく縮む(LightGBMは約1/9) |
 | 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検、メンバー選び・混ぜ方の調整、最終提出の選び方 | 226本。OOF 0.962266 |
+
+### 工夫した点
+
+- **ブレを測ってから採否の基準を決めた:** fold分割の乱数(seed)を変えるだけで、特徴量の効果が約0.00005揺れた。そこで3つのseedの平均で判定する基準を作った([03](notebooks/03_feature_engineering.ipynb))。
+- **単体の強化より、仕組みの違うモデルに時間を使った:** LightGBMの調整で単体は+0.00041伸びたが、RealMLPと混ぜると+0.000046に縮んだ。スタックで重く使われたのは、木と仕組みの違うTabPFN(重み0.42)とRealMLP(0.35)だった([05](notebooks/05_hyperparameter_tuning.ipynb)・[06](notebooks/06_ensemble.ipynb))。
+- **公開OOFを点検してから導入した:** 行数・欠損・単体AUCで点検し、124本中1本を除外した。加えるとOOF(+0.00038)とPublic LB(+0.00043)が同じくらい伸びた([07](notebooks/07_public_oof_stacking.ipynb))。
+- **最終提出をCVで選んだ:** Public LB(約6万行)では0.0003未満の差を見分けられない。Public LBの順位は513位だったが、Private LBは52位になった。
 
 ## スコア推移
 
