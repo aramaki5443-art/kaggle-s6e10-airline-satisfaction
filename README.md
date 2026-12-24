@@ -21,10 +21,10 @@
 | 01 | [EDA](notebooks/01_EDA.ipynb) | 3つの仮説を立てEDAで確かめ、特徴量エンジニアリングの着想を得る | EDAから作った快適さの特徴量が、03のSHAPで1位 |
 | 02 | [Preprocessing](notebooks/02_preprocessing.ipynb) | 欠損値の扱い、カテゴリ変数の型を決定 | 欠損(0.04%)は補完しない。カテゴリはstr型からcategory型に変換 |
 | 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 特徴量の採否基準を設定、特徴量エンジニアリング、SHAPの確認 | 16個の特徴量を採用、ベースラインのOOFから+0.00200 |
-| 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、精度と予測の似かたを比べる | 0.96046〜0.96119、木どうしだけが似ている |
-| 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整する | 3モデルとも単体のOOFが上がった(LightGBM +0.000388) |
-| 06 | [Ensemble](notebooks/06_ensemble.ipynb) | 5モデルのスタッキング、1モデルずつ抜いた比較、調整で上がった分が混ぜても残るか | OOF 0.961685。調整で上がった単体のOOFは、混ぜると大きく縮む(LightGBMは約1/9) |
-| 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検、メンバー選び・混ぜ方の調整、最終提出の選び方 | 226本。OOF 0.962266 |
+| 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、精度と予測の相関を比べる | 各モデルのOOFは0.96046〜0.96119だった。木モデルどうしの予測の相関は高く(0.979〜0.983)、モデルの種類が違うと相関が下がる(0.959〜0.971) |
+| 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整する | 3モデルとも単体のOOFが上がった(LightGBM +0.000388・XGBoost +0.000244・CatBoost +0.000076) |
+| 06 | [Ensemble](notebooks/06_ensemble.ipynb) | アンサンブル方法を決定 | ロジスティック回帰で各モデルの重みを学ぶスタッキングを採用。ベースラインのOOFから+0.00323 |
+| 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検、スタッキング方法の検討、最終提出の選び方 | 公開OOFを含む226本を、ロジスティック回帰8割+小さいLightGBM(葉15枚まで)2割で重みを学ぶスタッキングで混ぜた。ベースラインのOOFから+0.00381。最終提出は手元のOOFを基準に選び、Public LBの513位からPrivate LBで52位に上がった |
 
 ### 工夫した点
 
