@@ -20,7 +20,7 @@
 | 00 | [Baseline](notebooks/00_baseline.ipynb) | 元の特徴量21個を単変量AUCの高い順に足し、ベースラインを決める | Genderを除く20個を採用 |
 | 01 | [EDA](notebooks/01_EDA.ipynb) | 3つの仮説を立てEDAで確かめ、特徴量エンジニアリングの着想を得る | EDAから作った快適さの特徴量が、03のSHAPで1位 |
 | 02 | [Preprocessing](notebooks/02_preprocessing.ipynb) | 欠損値の扱い、カテゴリ変数の型を決定 | 欠損(0.04%)は補完しない。カテゴリはstr型からcategory型に変換 |
-| 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 特徴量の採否基準を設定、特徴量エンジニアリング、SHAPの確認 | ベースラインのOOFから+0.0020 |
+| 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 特徴量の採否基準を設定、特徴量エンジニアリング、SHAPの確認 | 16個の特徴量を採用、ベースラインのOOFから+0.00200 |
 | 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、精度と予測の似かたを比べる | 0.96046〜0.96119、木どうしだけが似ている |
 | 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整する | 3モデルとも単体のOOFが上がった(LightGBM +0.000388) |
 | 06 | [Ensemble](notebooks/06_ensemble.ipynb) | 5モデルのスタッキング、1モデルずつ抜いた比較、調整で上がった分が混ぜても残るか | OOF 0.961685。調整で上がった単体のOOFは、混ぜると大きく縮む(LightGBMは約1/9) |
