@@ -32,7 +32,7 @@
 | 01 | [EDA](notebooks/01_EDA.ipynb) | 3つの仮説を立てEDAで確かめ、特徴量エンジニアリングの着想を得る | EDAから作った快適さの特徴量が、03のSHAPで1位 |
 | 02 | [Preprocessing](notebooks/02_preprocessing.ipynb) | 欠損値の扱い、カテゴリ変数の型を決定 | 欠損(0.04%)は補完しない。カテゴリはstr型からcategory型に変換 |
 | 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 特徴量の採否基準を設定、特徴量エンジニアリング、SHAPの確認 | 16個の特徴量を採用、ベースラインのOOFから+0.00200 |
-| 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、精度と予測の相関を比べる | 各モデルのOOFは0.96046〜0.96119だった。木モデルどうしの予測の相関は高く(0.979〜0.983)、モデルの種類が違うと相関が下がる(0.959〜0.971) |
+| 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、LightGBMと精度・予測の相関を比べる | 各モデルのOOFは0.96046〜0.96119だった。木モデルどうしの予測の相関は高く(0.979〜0.983)、モデルの種類が違うと相関が下がる(0.959〜0.971) |
 | 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整する | 3モデルとも単体のOOFが上がった(LightGBM +0.000388・XGBoost +0.000244・CatBoost +0.000076) |
 | 06 | [Ensemble](notebooks/06_ensemble.ipynb) | アンサンブル方法を決定 | ロジスティック回帰で各モデルの重みを学ぶスタッキングを採用。ベースラインのOOFから+0.00323 |
 | 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検、スタッキング方法の検討、最終提出の選び方 | 226本のスタッキングで、ベースラインのOOFから+0.00381。手元のOOFで最終提出を選び、Public LB 513位→Private LB 52位 |
@@ -40,7 +40,7 @@
 ### 工夫した点
 
 - **特徴量の採否基準を設けた**<br>fold分割の乱数(seed)を変えるだけで、特徴量の効果が約0.00005揺れた。そこで、3つのseedで効果を測り、平均が揺れの大きさ(+0.00003)以上かつ2seed以上で改善した特徴量を採用した([03](notebooks/03_feature_engineering.ipynb))。
-- **モデル単体の強化より、アンサンブルを重視した**<br>LightGBMのハイパーパラメータ調整で単体は+0.00041伸びたが、RealMLPとスタッキングすると+0.000046と、伸びが約1/9に縮んだ。そこで、仕組みの違うモデル(RealMLP・TabPFN)や公開OOFを加え、混ぜるモデルの数と種類を増やすことに時間を使った([05](notebooks/05_hyperparameter_tuning.ipynb)・[06](notebooks/06_ensemble.ipynb)・[07](notebooks/07_public_oof_stacking.ipynb))。
+- **モデル単体の強化より、アンサンブルを重視した**<br>LightGBMのハイパーパラメータ調整で単体は+0.00041伸びたが(fold分割のseed42)、RealMLPとスタッキングすると+0.000046と、伸びが約1/9に縮んだ。そこで、仕組みの違うモデル(RealMLP・TabPFN)や公開OOFを加え、混ぜるモデルの数と種類を増やすことに時間を使った([05](notebooks/05_hyperparameter_tuning.ipynb)・[06](notebooks/06_ensemble.ipynb)・[07](notebooks/07_public_oof_stacking.ipynb))。
 - **公開OOFを点検してから導入した**<br>不適切な公開OOFをスタッキングに入れると、手元のOOFだけが良く見え、Private LBで下がるおそれがある。そこで、2つの点で点検した。行数・欠損がそろっていないものは、trainの行と対応させられないので使えない。答えを見て作ったOOF(ほかのモデルを混ぜた結果など)は、単体のAUCが実際より高く出るので、自分の5モデルのスタック(0.9617)より高いものを除外した(124本中1本)。加えるとOOF(+0.00038)とPublic LB(+0.00043)が同じくらい伸び、甘いOOFによる上乗せは見られなかった([07](notebooks/07_public_oof_stacking.ipynb))。
 - **最終提出を手元のOOFで選んだ**<br>評価に使える行数は、Public LBが約6万行、手元のOOFが約70万行(trainの全行)。行数の多い手元のOOFを基準に最終提出を選んだ。その結果、Public LBの順位は513位だったが、Private LBでは52位になった。
 
