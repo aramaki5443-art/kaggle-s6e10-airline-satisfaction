@@ -24,7 +24,7 @@
 | 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、精度と予測の相関を比べる | 各モデルのOOFは0.96046〜0.96119だった。木モデルどうしの予測の相関は高く(0.979〜0.983)、モデルの種類が違うと相関が下がる(0.959〜0.971) |
 | 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整する | 3モデルとも単体のOOFが上がった(LightGBM +0.000388・XGBoost +0.000244・CatBoost +0.000076) |
 | 06 | [Ensemble](notebooks/06_ensemble.ipynb) | アンサンブル方法を決定 | ロジスティック回帰で各モデルの重みを学ぶスタッキングを採用。ベースラインのOOFから+0.00323 |
-| 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検、スタッキング方法の検討、最終提出の選び方 | 公開OOFを含む226本を、ロジスティック回帰8割+小さいLightGBM(葉15枚まで)2割で重みを学ぶスタッキングで混ぜた。ベースラインのOOFから+0.00381。最終提出は手元のOOFを基準に選び、Public LBの513位からPrivate LBで52位に上がった |
+| 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検、スタッキング方法の検討、最終提出の選び方 | 226本のスタッキングで、ベースラインのOOFから+0.00381。手元のOOFで最終提出を選び、Public LB 513位→Private LB 52位 |
 
 ### 工夫した点
 
