@@ -29,7 +29,7 @@
 ### 工夫した点
 
 - **特徴量の採否基準を設けた:** fold分割の乱数(seed)を変えるだけで、特徴量の効果が約0.00005揺れた。そこで、3つのseedで効果を測り、平均が揺れの大きさ(+0.00003)以上かつ2seed以上で改善した特徴量を採用した([03](notebooks/03_feature_engineering.ipynb))。
-- **単体の強化より、仕組みの違うモデルに時間を使った:** LightGBMの調整で単体は+0.00041伸びたが、RealMLPと混ぜると+0.000046に縮んだ。スタックで重く使われたのは、木と仕組みの違うTabPFN(重み0.42)とRealMLP(0.35)だった([05](notebooks/05_hyperparameter_tuning.ipynb)・[06](notebooks/06_ensemble.ipynb))。
+- **モデル単体の強化より、アンサンブルを重視した:** LightGBMのハイパーパラメータ調整で単体は+0.00041伸びたが、RealMLPとスタッキングすると+0.000046と、伸びが約1/9に縮んだ。そこで、仕組みの違うモデル(RealMLP・TabPFN)や公開OOFを加え、混ぜるモデルの数と種類を増やすことに時間を使った([05](notebooks/05_hyperparameter_tuning.ipynb)・[06](notebooks/06_ensemble.ipynb)・[07](notebooks/07_public_oof_stacking.ipynb))。
 - **公開OOFを点検してから導入した:** 行数・欠損・単体AUCで点検し、124本中1本を除外した。加えるとOOF(+0.00038)とPublic LB(+0.00043)が同じくらい伸びた([07](notebooks/07_public_oof_stacking.ipynb))。
 - **最終提出をCVで選んだ:** Public LB(約6万行)では0.0003未満の差を見分けられない。Public LBの順位は513位だったが、Private LBは52位になった。
 
