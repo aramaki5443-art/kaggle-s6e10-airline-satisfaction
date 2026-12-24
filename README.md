@@ -15,10 +15,10 @@
 
 工程ごとにノートブックにまとめた。詳しい内容は各ノートブック、実際に取り組んだ順番はスコア推移の表を参照。
 
-| No. | ノートブック | 内容 | 主な成果 |
+| No. | ノートブック | 概要 | 主な成果 |
 |---|---|---|---|
-| 00 | [Baseline](notebooks/00_baseline.ipynb) | 元の特徴量21個を単変量AUCの高い順に足し、ベースラインを決める | Genderを除く20個。OOF 0.95846 |
-| 01 | [EDA](notebooks/01_EDA.ipynb) | 2つの仮説(客層の違い・0点の意味)をEDAで確かめる | Personal Travelは評価に関係なく満足率約10%→ゲート特徴量の着想 |
+| 00 | [Baseline](notebooks/00_baseline.ipynb) | 元の特徴量21個を単変量AUCの高い順に足し、ベースラインを決める | Genderを除く20個を採用。OOF 0.95846 |
+| 01 | [EDA](notebooks/01_EDA.ipynb) | 3つの仮説を立てEDAで確かめ、特徴量エンジニアリングの着想を得る | Loyal CustomerかつBusiness travelの乗客だけに持たせた快適さ(Seat comfort・Leg room service・Inflight entertainmentの平均)が、03のSHAPで1位 |
 | 02 | [Preprocessing](notebooks/02_preprocessing.ipynb) | 欠損値の扱い、カテゴリ変数の型 | 欠損(0.04%)は補完しない。カテゴリはstr型からcategory型に変換 |
 | 03 | [Feature Engineering](notebooks/03_feature_engineering.ipynb) | 採用した13種類の特徴量、採否の基準、不採用168個の一覧、SHAP | OOF 0.95846 → 0.96046 |
 | 04 | [Modeling](notebooks/04_modeling.ipynb) | XGBoost・CatBoost・RealMLP・TabPFNを作り、精度と予測の似かたを比べる | 0.96046〜0.96119、木どうしだけが似ている |
