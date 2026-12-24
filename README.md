@@ -92,11 +92,11 @@ uv run kaggle competitions download -c playground-series-s6e10 -p data
 uv run python -m zipfile -e data/playground-series-s6e10.zip data/
 ```
 
-3. ノートブックを番号順に実行する(CPUで00は約70分、ほかは各数分〜30分)。
+3. KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)の予測を `data/` に置く。CatBoostは `src/kaggle_gpu/train_catboost.py --run allcat_t21_cv42`(調整後)・`--run allcat_cv42`(調整前)で作る。RealMLP・TabPFNは公開ノートブックをもとに学習する(04_modelingの4.・5.)。
 
-4. KaggleのGPUで作るモデル(CatBoost・RealMLP・TabPFN)の予測を `data/` に置く。CatBoostは `src/kaggle_gpu/train_catboost.py --run allcat_t21_cv42`(調整後)・`--run allcat_cv42`(調整前)で作る。RealMLP・TabPFNは公開ノートブックをもとに学習する(04_modelingの4.・5.)。
+4. 公開OOFは、`src/public_oof_sources.csv`・`src/late_public_oof_extraction.csv` から、それぞれ `data/pub_oof/raw/`・`data/pub_oof/raw_late/` に取得する(約3.5GB)。07は `RUN_COLLECTION = True` にして実行する。
 
-5. 公開OOFは、`src/public_oof_sources.csv`・`src/late_public_oof_extraction.csv` から、それぞれ `data/pub_oof/raw/`・`data/pub_oof/raw_late/` に取得し、07を `RUN_COLLECTION = True` で実行する(約3.5GB)。
+5. ノートブックを番号順に実行する(CPUで00は約70分、ほかは各数分〜30分)。
 
 CPUで計算する部分は、03〜07を再実行してコンペ期間中と同じOOF AUCになることを確かめた(2026-12-23)。ただし `expected_legroom` は計算のスレッド数の違いで、作り直すと03のLightGBMが0.960408(コンペ期間中は0.960458)になる。GPUのモデルは小数第5〜6位でずれることがある。
 
