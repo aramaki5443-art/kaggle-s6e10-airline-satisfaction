@@ -15,17 +15,6 @@
 
 工程ごとにノートブックにまとめた。詳しい内容は各ノートブックを参照。
 
-実際に取り組んだ順番:
-
-1. ベースライン(カテゴリ変数の型もここで決めた)
-2. EDA
-3. 特徴量エンジニアリング(欠損値の扱いもこの途中で比べた)
-4. RealMLPの追加
-5. LightGBMのハイパーパラメータ調整
-6. XGBoost・CatBoost・TabPFNの追加と5モデルのスタッキング
-7. 公開OOFの導入
-8. 最終提出の選択
-
 | No. | ノートブック | 概要 | 主な成果 |
 |---|---|---|---|
 | 00 | [Baseline](notebooks/00_baseline.ipynb) | 元の特徴量21個を単変量AUCの高い順に足し、ベースラインを決める | Genderを除く20個を採用 |
@@ -36,6 +25,17 @@
 | 05 | [Hyperparameter Tuning](notebooks/05_hyperparameter_tuning.ipynb) | Optunaで木の3モデルを調整する | 3モデルとも単体のOOFが上がった(LightGBM +0.000388・XGBoost +0.000244・CatBoost +0.000076) |
 | 06 | [Ensemble](notebooks/06_ensemble.ipynb) | アンサンブル方法を決定 | ロジスティック回帰で各モデルの重みを学ぶスタッキングを採用。ベースラインのOOFから+0.00323 |
 | 07 | [Public OOF Stacking](notebooks/07_public_oof_stacking.ipynb) | 公開OOFの点検、スタッキング方法の検討、最終提出の選び方 | 226本のスタッキングで、ベースラインのOOFから+0.00381。手元のOOFで最終提出を選び、Public LB 513位→Private LB 52位 |
+
+実際に取り組んだ順番:
+
+1. ベースライン(カテゴリ変数の型もここで決めた)
+2. EDA
+3. 特徴量エンジニアリング(欠損値の扱いもこの途中で比べた)
+4. RealMLPの追加
+5. LightGBMのハイパーパラメータ調整
+6. XGBoost・CatBoost・TabPFNの追加と5モデルのスタッキング
+7. 公開OOFの導入
+8. 最終提出の選択
 
 ### 工夫した点
 
